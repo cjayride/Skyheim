@@ -19,7 +19,7 @@ namespace Cjayride.SkyheimCompat
     {
         public const string PluginGUID = "cjayride.skyheimcompat";
         public const string PluginName = "Cjayride Skyheim Compat";
-        public const string PluginVersion = "1.2.10";
+        public const string PluginVersion = "1.2.11";
         internal const string SenealGuid = "seneaL.valheim.ui";
 
         internal static Plugin Instance;

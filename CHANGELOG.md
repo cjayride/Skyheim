@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.12
+
+- Requires Skyheim Compat **1.2.11**. Same `skyheim.dll` as 1.4.11 (dependency bump — install with Compat 1.2.11 for imbued cape eitr bar flicker fix).
+
 ## 1.4.11
 
 - Thunderstore manifest: **Jotunn 2.30.3** (republish; same build as 1.4.10). Requires SkyheimCompat **1.2.10**.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.11
+
+- Imbued cape / backpack eitr no longer dumps the bar to 1 every food tick. Cape bonus is added to max eitr *before* vanilla clamps current eitr (the 1.2.8 postfix ran too late, so +5 cloak + Epic Loot regen looked like 1↔5 flicker).
+
 ## 1.2.10
 
 - Thunderstore manifest: **Jotunn 2.30.3** (republish; same build as 1.2.9).

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
 using HarmonyLib;
-using UnityEngine;
 
 namespace Cjayride.SkyheimCompat
 {
@@ -19,18 +18,16 @@ namespace Cjayride.SkyheimCompat
         private static FieldInfo _senealCapeItem;
         private static bool _senealCapeProbed;
 
+        // Must be a prefix on the incoming max. Vanilla SetMaxEitr does
+        // m_eitr = Clamp(m_eitr, 0, eitr). Food ticks call it with 0 when you
+        // have no eitr food. A postfix that only raises m_maxEitr after that
+        // clamp already wiped current eitr, so the bar dumps to 0/1 every
+        // second and regen (Epic Loot, imbue) fills it back to 5.
         [HarmonyPatch(typeof(Player), "SetMaxEitr")]
-        [HarmonyPostfix]
-        private static void SetMaxEitr_Postfix(Player __instance)
+        [HarmonyPrefix]
+        private static void SetMaxEitr_Prefix(Player __instance, ref float eitr)
         {
-            float extra = SumEquipped(__instance, EitrKey);
-            if (extra == 0f)
-            {
-                return;
-            }
-
-            __instance.m_maxEitr += extra;
-            __instance.m_eitr = Mathf.Clamp(__instance.m_eitr, 0f, __instance.m_maxEitr);
+            eitr += SumEquipped(__instance, EitrKey);
         }
 
         [HarmonyPatch(typeof(Player), nameof(Player.GetEquipmentEitrRegenModifier))]
