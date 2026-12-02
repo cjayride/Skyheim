@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.4.11
+
+- Thunderstore manifest: **Jotunn 2.30.3** (republish; same build as 1.4.10). Requires SkyheimCompat **1.2.10**.
+
+## 1.4.10
+
+- Eitr shards: config amount is per connected player. A 5-shard Eikthyr kill with 3 players now drops 15, not 5.
+- Thunderstore: requires **Jotunn 2.30.3** (was 2.30.0). Depends on SkyheimCompat **1.2.9**.
+
+## 1.4.9
+
+- Eitr shards: `EitrShards / ExtraBossDrops` is a `Prefab:amount` list (comma or newline). Add new creature IDs there instead of waiting for a Skyheim rebuild. Built-in HBC aliases still work.
+
+## 1.4.8
+
+- Eitr shards: HeroicBossCreatures prefabs (`HBC_Frigga`, `HBC_MistQueen`, `HBC_AshDemon`, `HBC_DeepJotunn`, `HBC_AshQueen`, `HBC_ML_AshHuldra`) use the existing boss amounts. Config keys unchanged.
+
 ## 1.4.6
 
 - `skyheim.dll` **BepInPlugin** version matches this package (1.4.6). Same build as 1.4.5 otherwise. Requires Compat **1.2.8** (imbued cape eitr/regen is in Compat).

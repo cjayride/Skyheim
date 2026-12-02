@@ -24,10 +24,16 @@ namespace Cjayride.SkyheimCompat
                 return;
             }
 
-            System.Type view = AccessTools.TypeByName("SeneaLUI.Inv.ContainerView");
+            System.Type view = OptionalTypes.Get("SeneaLUI.Inv.ContainerView");
+            System.Type slots = OptionalTypes.Get("SeneaLUI.Inv.Slots");
+            if (view == null || slots == null)
+            {
+                Plugin.LogWarning("SeneaL chest window was not found. Altar shard text stays on Skyheim's own panel.");
+                return;
+            }
+
             System.Reflection.MethodInfo tick = AccessTools.Method(view, "Tick");
             System.Reflection.FieldInfo sub = AccessTools.Field(view, "_sub");
-            System.Type slots = AccessTools.TypeByName("SeneaLUI.Inv.Slots");
             System.Reflection.FieldInfo current = AccessTools.Field(slots, "Current");
             if (tick == null || sub == null || current == null)
             {

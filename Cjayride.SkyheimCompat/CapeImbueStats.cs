@@ -84,7 +84,7 @@ namespace Cjayride.SkyheimCompat
             }
 
             _senealCapeProbed = true;
-            System.Type type = AccessTools.TypeByName("SeneaLUI.Mods.CapeSlot");
+            System.Type type = OptionalTypes.Get("SeneaLUI.Mods.CapeSlot");
             _senealCapeItem = type != null ? AccessTools.Field(type, "Item") : null;
             return _senealCapeItem;
         }

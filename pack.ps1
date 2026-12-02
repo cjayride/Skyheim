@@ -1,7 +1,7 @@
 # Builds Thunderstore zips with the correct per-package icon and CHANGELOG.md.
 param(
-    [string] $CompatVersion = "1.2.8",
-    [string] $FixVersion = "1.4.6"
+    [string] $CompatVersion = "1.2.10",
+    [string] $FixVersion = "1.4.11"
 )
 
 $ErrorActionPreference = "Stop"

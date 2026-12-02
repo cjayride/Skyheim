@@ -41,7 +41,7 @@ namespace Cjayride.SkyheimCompat
         private static ConfigEntry<string> _extraRecipes;
         private static ConfigEntry<bool> _anyArmor;
         private static readonly PropertyInfo TuningProperty = AccessTools.Property(typeof(SkyheimAltar), "Tuning");
-        private static readonly MethodInfo HealDropPrefab = AccessTools.Method("EpicLoot.ItemDataExtensions:HealDropPrefab");
+        private static MethodInfo HealDropPrefab;
 
         internal static void Bind(ConfigFile config)
         {
@@ -198,7 +198,18 @@ namespace Cjayride.SkyheimCompat
 
         private static void TryRestoreDropPrefab(ItemDrop.ItemData item)
         {
-            if (item == null || HealDropPrefab == null)
+            if (item == null)
+            {
+                return;
+            }
+
+            if (HealDropPrefab == null)
+            {
+                Type extensions = OptionalTypes.Get("EpicLoot.ItemDataExtensions");
+                HealDropPrefab = extensions != null ? AccessTools.Method(extensions, "HealDropPrefab") : null;
+            }
+
+            if (HealDropPrefab == null)
             {
                 return;
             }

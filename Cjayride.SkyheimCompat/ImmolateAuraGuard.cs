@@ -55,7 +55,7 @@ namespace Cjayride.SkyheimCompat
                 return;
             }
 
-            Type type = AccessTools.TypeByName("EpicLoot.MagicItemEffects.Shards.EikthyrShockingCharge");
+            Type type = OptionalTypes.Get("EpicLoot.MagicItemEffects.Shards.EikthyrShockingCharge");
             MethodInfo target = type != null ? AccessTools.Method(type, "OnDamageDealt") : null;
             if (target == null)
             {

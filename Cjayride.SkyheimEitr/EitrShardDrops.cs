@@ -57,7 +57,22 @@ namespace Cjayride.SkyheimEitr
         static bool _missingLogged;
 
         static readonly Dictionary<string, ConfigEntry<int>> Bindings = new Dictionary<string, ConfigEntry<int>>(StringComparer.OrdinalIgnoreCase);
+        static readonly Dictionary<string, int> ExtraAmounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        static readonly List<string> ExtraOrder = new List<string>();
         static readonly Dictionary<string, int> Synced = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        static ConfigEntry<string> ExtraBossDrops;
+        static readonly Dictionary<string, string> Aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "HBC_MistQueen", "SvartalfarQueen" },
+            { "HBC_DeepJotunn", "Jotunn" },
+            { "HBC_AshDemon", "HelDemon" },
+            { "HBC_Frigga", "Spider_Boss" },
+            { "HBC_AshQueen3", "AshHuldraQueen" },
+            { "HBC_AshHuldra", "ML_AshHuldra" },
+            { "ML_AshHuldraQueen1", "AshHuldraQueen" },
+            { "ML_AshHuldraQueen2", "AshHuldraQueen" },
+            { "ML_AshHuldraQueen3", "AshHuldraQueen" },
+        };
         static ConfigEntry<bool> Enabled;
         static ConfigEntry<int> OtherBosses;
         static bool _bound;
@@ -89,6 +104,38 @@ namespace Cjayride.SkyheimEitr
             BindBoss(config, "Elaking", "Elaking");
             BindBoss(config, "Gammeltroll", "Gammeltroll");
             BindBoss(config, "LordReto", "LordReto");
+
+            ExtraBossDrops = config.Bind("EitrShards", "ExtraBossDrops", "",
+                "Prefab:amount list for extra bosses. Add new IDs here without a Skyheim rebuild. Example: HBC_NewBoss:20,HBC_Other:10. 0 removes the shard drop.");
+            ParseExtraBossDrops(ExtraBossDrops.Value);
+            ExtraBossDrops.SettingChanged += (_, __) => ParseExtraBossDrops(ExtraBossDrops.Value);
+        }
+
+        static void ParseExtraBossDrops(string raw)
+        {
+            ExtraAmounts.Clear();
+            ExtraOrder.Clear();
+            if (string.IsNullOrWhiteSpace(raw))
+                return;
+            string[] parts = raw.Split(new[] { ',', ';', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string part = parts[i].Trim();
+                if (part.Length == 0)
+                    continue;
+                int sep = part.IndexOf(':');
+                if (sep < 0)
+                    sep = part.IndexOf('=');
+                if (sep <= 0 || sep >= part.Length - 1)
+                    continue;
+                string prefab = part.Substring(0, sep).Trim().Replace("(Clone)", string.Empty);
+                if (!int.TryParse(part.Substring(sep + 1).Trim(), out int amount))
+                    continue;
+                amount = Mathf.Clamp(amount, 0, StackSize);
+                if (!ExtraAmounts.ContainsKey(prefab))
+                    ExtraOrder.Add(prefab);
+                ExtraAmounts[prefab] = amount;
+            }
         }
 
         static void BindBoss(ConfigFile config, string key, string prefab)
@@ -131,8 +178,8 @@ namespace Cjayride.SkyheimEitr
             if (drops == null || drops.m_drops == null || Enabled == null || !Enabled.Value)
                 return;
 
-            string prefab = drops.gameObject.name.Replace("(Clone)", string.Empty);
-            bool listed = Bindings.ContainsKey(prefab);
+            string prefab = CanonicalPrefab(drops.gameObject.name);
+            bool listed = Bindings.ContainsKey(prefab) || ExtraAmounts.ContainsKey(prefab);
             int amount = AmountFor(prefab);
 
             CharacterDrop.Drop shard = null;
@@ -197,11 +244,48 @@ namespace Cjayride.SkyheimEitr
 
         internal static int AmountForPublic(string prefab)
         {
-            return AmountFor(prefab);
+            return AmountFor(CanonicalPrefab(prefab));
+        }
+
+        internal static string CanonicalPrefabPublic(string prefab)
+        {
+            return CanonicalPrefab(prefab);
+        }
+
+        static string CanonicalPrefab(string prefab)
+        {
+            if (string.IsNullOrEmpty(prefab))
+            {
+                return prefab;
+            }
+
+            prefab = prefab.Replace("(Clone)", string.Empty).Trim();
+            if (ExtraAmounts.ContainsKey(prefab) || Bindings.ContainsKey(prefab))
+            {
+                return prefab;
+            }
+
+            if (Aliases.TryGetValue(prefab, out string mapped))
+            {
+                return mapped;
+            }
+
+            return prefab;
         }
 
         static int AmountFor(string prefab)
         {
+            prefab = CanonicalPrefab(prefab);
+            if (UseSynced() && Synced.TryGetValue(prefab, out int extraSynced) && ExtraAmounts.ContainsKey(prefab))
+            {
+                return Mathf.Clamp(extraSynced, 0, StackSize);
+            }
+
+            if (ExtraAmounts.TryGetValue(prefab, out int extra))
+            {
+                return extra;
+            }
+
             if (Bindings.TryGetValue(prefab, out ConfigEntry<int> bind))
             {
                 int value = UseSynced() && Synced.TryGetValue(prefab, out int synced) ? synced : bind.Value;
@@ -239,6 +323,17 @@ namespace Cjayride.SkyheimEitr
                 sb.Append(Bindings[prefab].Value);
             }
             sb.Append(',').Append(OtherBosses.Value);
+            if (ExtraOrder.Count > 0)
+            {
+                sb.Append(';');
+                for (int i = 0; i < ExtraOrder.Count; i++)
+                {
+                    if (i > 0)
+                        sb.Append(',');
+                    string extraPrefab = ExtraOrder[i];
+                    sb.Append(extraPrefab).Append('=').Append(ExtraAmounts[extraPrefab]);
+                }
+            }
             return sb.ToString();
         }
 
@@ -246,6 +341,13 @@ namespace Cjayride.SkyheimEitr
         {
             if (string.IsNullOrEmpty(payload))
                 return;
+            string extras = null;
+            int extraSep = payload.IndexOf(';');
+            if (extraSep >= 0)
+            {
+                extras = payload.Substring(extraSep + 1);
+                payload = payload.Substring(0, extraSep);
+            }
             string[] parts = payload.Split(',');
             Synced.Clear();
             for (int i = 0; i < BossOrder.Length && i < parts.Length; i++)
@@ -255,6 +357,12 @@ namespace Cjayride.SkyheimEitr
             }
             if (parts.Length > BossOrder.Length && int.TryParse(parts[BossOrder.Length], out int other))
                 Synced["*"] = other;
+            if (!string.IsNullOrEmpty(extras))
+            {
+                ParseExtraBossDrops(extras);
+                for (int i = 0; i < ExtraOrder.Count; i++)
+                    Synced[ExtraOrder[i]] = ExtraAmounts[ExtraOrder[i]];
+            }
             Plugin.Log("Received eitr shard boss amounts from the server.");
         }
     }
@@ -278,12 +386,15 @@ namespace Cjayride.SkyheimEitr
             if (__result == null || __instance == null)
                 return;
 
-            string prefab = __instance.gameObject.name.Replace("(Clone)", string.Empty);
+            string prefab = EitrShardDrops.CanonicalPrefabPublic(__instance.gameObject.name);
             int amount = EitrShardDrops.AmountForPublic(prefab);
             if (amount <= 0)
                 return;
 
-            int total = amount;
+            int players = ZNet.instance != null ? Mathf.Max(1, ZNet.instance.GetNrOfPlayers()) : 1;
+            int total = amount * players;
+            if (total > 100)
+                total = 100;
             EitrShardDrops.ApplyAllStacks();
             for (int i = 0; i < __result.Count; i++)
             {

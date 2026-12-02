@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.10
+
+- Thunderstore manifest: **Jotunn 2.30.3** (republish; same build as 1.2.9).
+
+## 1.2.9
+
+- No HarmonyX "could not find type" warnings when Epic Loot or SeneaL UI are not installed.
+- Thunderstore: requires **Jotunn 2.30.3** (and BepInEx pack).
+
 ## 1.2.8
 
 - Imbued capes, backpacks, and extra SeneaL cape cells add their Maximum Eitr and Eitr Regen while equipped (Skyheim only counted helmet, chest, and legs).

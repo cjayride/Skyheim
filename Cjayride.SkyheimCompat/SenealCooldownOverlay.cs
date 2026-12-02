@@ -62,9 +62,9 @@ namespace Cjayride.SkyheimCompat
                 return;
             }
 
-            Type hotbarView = AccessTools.TypeByName("SeneaLUI.Hud.HotbarView");
-            Type slotType = AccessTools.TypeByName("SeneaLUI.Components.Slot");
-            Type slotsType = AccessTools.TypeByName("SeneaLUI.Inv.Slots");
+            Type hotbarView = OptionalTypes.Get("SeneaLUI.Hud.HotbarView");
+            Type slotType = OptionalTypes.Get("SeneaLUI.Components.Slot");
+            Type slotsType = OptionalTypes.Get("SeneaLUI.Inv.Slots");
             if (hotbarView == null || slotType == null)
             {
                 Plugin.LogWarning("SeneaL UI types were not found; rune cooldown overlay on the custom HUD is unavailable.");
